@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lleva la ola a la costa: frena y crece</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#03132C;background:#fff;line-height:1.4}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 28px}h1{font-size:clamp(1.45rem,4.6vw,2.2rem);line-height:1.15;margin:0 0 6px}.s{margin:0 0 14px;font-size:1.05rem;color:#3A4657}
+#mar{width:100%;height:340px;display:block;border-radius:14px;background:#DCEBF4}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0}.ctl label{font-weight:700;font-size:1.15rem;flex:1 1 100%}.ctl label output{color:#0B3C8C}
+input[type=range]{flex:1 1 240px;height:44px;accent-color:#C90166;margin:0}button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid #017A8F;background:#fff;color:#015E6E;cursor:pointer}button.p{background:#017A8F;color:#fff}
+.ex{font-weight:600;color:#3A4657}.ctl button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #C90166;outline-offset:2px}.r{display:grid;grid-template-columns:1fr 1fr;gap:14px}.c{border:1px solid #AEB9C7;border-radius:14px;padding:14px 16px}.c h2{margin:0;font-size:1.05rem;color:#015E6E}.n{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:800;line-height:1.1;margin:4px 0}.c p{margin:0}
+#esc{width:100%;height:150px;display:block;margin-top:6px}.b{height:16px;background:#E3E9EE;border-radius:8px;margin:10px 0 8px;overflow:hidden}.b i{display:block;height:100%;background:#E8960C;border-right:2px solid #03132C}
+.q{background:#EEF7F8;border-left:5px solid #017A8F;padding:12px 14px;margin:14px 0;font-size:1.1rem}footer{font-size:.82rem;color:#4A5568}footer p{margin:.4em 0}
+@media(max-width:640px){.ctl input[type=range]{flex:1 1 90px!important;width:90px!important;min-width:0!important}.r{grid-template-columns:1fr}#mar{height:270px}}
+</style></head><body><main>
+<h1>Lleva la ola a la costa: frena y crece</h1>
+<p class="s">La ola viaja del mar abierto, a la izquierda, hacia la playa, a la derecha. Conforme el fondo sube, va más lento y se hace más alta.</p>
+<canvas id="mar" role="img" aria-label="Corte del mar abierto a la playa: las olas avanzan de izquierda a derecha, el fondo sube hacia la costa, y al llegar se juntan, frenan y crecen"></canvas>
+<div class="ctl"><button class="p" id="ir">Lanzar la ola</button><button id="pa" aria-pressed="false" disabled>Pausar</button>
+<label for="h">O llévala tú, de la izquierda a la costa: hay <output id="oh" for="h"></output> de fondo</label>
+<span class="ex">mar abierto</span><input id="h" type="range" min="0" max="1000" step="1" value="0" aria-describedby="frase"><span class="ex">playa</span></div>
+<div class="r"><section class="c"><h2>Qué tan rápido va</h2><div class="n" id="v"></div><div class="b"><i id="bv"></i></div><p id="cv"></p></section>
+<section class="c"><h2>Qué tan alta es</h2><div class="n" id="a"></div><canvas id="esc" role="img" aria-label="La altura de la ola junto a una persona de 1.7 metros, a la misma escala"></canvas></section></div>
+<p class="q" id="frase" aria-live="polite"></p>
+<footer><p><b>Modelo calculado.</b> Es una ola de ejemplo que mide 1 m donde hay 7,000 m de fondo. La rapidez depende de la profundidad: c = √(g · h), donde g es la gravedad y h, la profundidad. No incluye cómo rompe la ola ni la forma de la bahía, que pueden cambiar mucho la altura. El corte del mar está sin escala: la pendiente y las olas se exageran, pero la ola avanza en la pantalla en proporción a su rapidez calculada. La ola y la persona del recuadro sí están a la misma escala. Las comparaciones son aproximadas.</p>
+<p>Fuentes: Farreras et al. (2005), fig. 13 (FTE-03); UNESCO/COI (2019), p. 20 (FTE-46). No sirve para decidir una evacuación.</p>
+<p>Autoría y revisión: Dr. Jonnathan Josué Serrano Venancio, josue.serrano@encit.unam.mx. Figura y montaje con Claude (Anthropic, 2026). Programas: HTML y JavaScript.</p></footer>
+<noscript><p>Sin JavaScript: a 4,000 m de fondo la ola va a 713 km/h y mide 1.2 m; a 50 m, 79 km/h y 3.4 m; a 10 m, 36 km/h y 5.1 m.</p></noscript>
+</main><script>
+(function(){
+var $=function(i){return document.getElementById(i)},H0=10,H1=7000,s=$('h'),mar=$('mar'),esc=$('esc'),fase=0,ant=0,pausa=false,viaje=0;
+var K=Math.log(H1/H0),fin=Math.exp(K/2)-1,DUR=13,SEP=.055,CO=.8;
+function hs(p){return H1*Math.exp(-K*p)} /* fondo en cada punto: 0 mar abierto, 1 a 10 m de la playa */
+function tp(p){return (Math.exp(K*p/2)-1)/fin} /* tiempo de viaje con rapidez = raiz(g h) */
+function pt(t){return 2/K*Math.log(Math.max(1e-4,1+t*fin))}
+function fondo(){return hs(s.value/1000)}
+function redondo(h){return h>=1000?Math.round(h/100)*100:h>=100?Math.round(h/10)*10:Math.round(h)}
+var rap=function(h){return Math.sqrt(9.81*h)*3.6},alt=function(h){return Math.pow(H1/h,.25)};
+function lienzo(c){var r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}var g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return [g,w,h]}
+function pinta(){var q=lienzo(mar),g=q[0],W=q[1],A=q[2],ch=W<560,y0=A*.42,XC=W*CO,p=s.value/1000,T=tp(p),ol=[],i,x;
+ function X(p){return 24+(XC-24)*p}function PX(x){return (x-24)/(XC-24)}
+ function suelo(x){var u=PX(x);if(u<=1){var h=Math.pow(hs(Math.max(-.05,u))/H1,.36);return y0+10+(A*.50)*h+2*Math.sin(x/23)*(1-u)}var u1=Math.pow(H0/H1,.36);return y0+10+A*.5*u1-(x-XC)*(ch?.75:.42)}
+ for(i=0;i<4;i++){var tt=T-i*SEP,pp=tt>0?pt(tt):tt*fin*2/K;if(X(pp)<-W*.2)continue;var hh=hs(Math.max(0,pp));ol.push({x:X(pp),a:alt(hh)*A*.043,w:Math.max(W*.016,W*.085*Math.pow(hh/H1,.3))})}
+ function mar_(x){var y=0,j;for(j=0;j<ol.length;j++){var d=(x-ol[j].x)/ol[j].w;y=Math.max(y,ol[j].a*Math.exp(-d*d))}return y0-y}
+ var c=g.createLinearGradient(0,0,0,y0);c.addColorStop(0,'#CFE3F0');c.addColorStop(1,'#F3F8FB');g.fillStyle=c;g.fillRect(0,0,W,A);
+ var m=g.createLinearGradient(0,y0,0,A);m.addColorStop(0,'#5FA6DA');m.addColorStop(1,'#14386E');g.beginPath();g.moveTo(0,A);for(x=0;x<=W;x+=2)g.lineTo(x,mar_(x));g.lineTo(W,A);g.closePath();g.fillStyle=m;g.fill();
+ g.beginPath();for(x=0;x<=W;x+=2)g[x?'lineTo':'moveTo'](x,mar_(x));g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
+ g.beginPath();g.moveTo(0,A);for(x=0;x<=W;x+=3)g.lineTo(x,suelo(x));g.lineTo(W,suelo(W));g.lineTo(W,A);g.closePath();g.fillStyle='#CDB382';g.fill();g.strokeStyle='#8B7347';g.lineWidth=2;g.stroke();
+ for(i=0;i<(ch?2:3);i++){x=W*(ch?.90:.885)+i*W*(ch?.06:.043);var b=suelo(x)+2,k=ch?.75:1.1;g.fillStyle='#fff';g.strokeStyle='#03132C';g.lineWidth=1.5;g.fillRect(x-9*k,b-14*k,18*k,14*k);g.strokeRect(x-9*k,b-14*k,18*k,14*k);g.fillStyle='#B5532A';g.beginPath();g.moveTo(x-12*k,b-14*k);g.lineTo(x,b-24*k);g.lineTo(x+12*k,b-14*k);g.closePath();g.fill();g.stroke()}
+ var o=ol[0],f='px Inter,system-ui,sans-serif';g.textBaseline='middle';
+ function rot(t,x,y,col,al,tam,peso){g.font=(peso||700)+' '+tam+f;g.textAlign=al;g.lineWidth=5;g.lineJoin='round';g.strokeStyle=col==='#fff'?'#14386E':'#F3F8FB';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+ if(o.x>W*.3)rot('mar abierto',10,y0+22,'#fff','left',ch?14:17,600);g.font='600 '+(ch?14:17)+f;g.textAlign='right';g.fillStyle='#03132C';g.fillText('playa',W-10,Math.min(A-14,suelo(W-20)+34));
+ var ys=suelo(o.x);if(ys-y0>34){g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(o.x,mar_(o.x)+6);g.lineTo(o.x,ys-2);g.stroke();g.setLineDash([])}
+ var h=redondo(fondo()),v=rap(h),tx=h.toLocaleString('es-MX')+' m de fondo',iz=o.x<W*.5;if(ys-y0>70)rot(tx,o.x+(iz?10:-10),(y0+ys)/2+8,'#fff',iz?'left':'right',ch?15:19);else rot(tx,Math.min(o.x+20,W-10),Math.min(A-16,ys+30),'#03132C','right',ch?15:19)
+ var L=22+W*.17*v/rap(H1),fy=26,fx=Math.max(8,Math.min(o.x-L/2,W-L-8));g.strokeStyle=g.fillStyle='#C90166';g.lineWidth=6;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+L-14,fy);g.stroke();g.beginPath();g.moveTo(fx+L,fy);g.lineTo(fx+L-17,fy-11);g.lineTo(fx+L-17,fy+11);g.fill();
+ var vt=(v>=100?Math.round(v/10)*10:Math.round(v))+' km/h',cx=Math.max(48,Math.min(fx+L/2,W-48));rot(vt,cx,fy+25,'#9E0050','center',ch?16:20);g.textAlign='left'}
+function altura(){var q=lienzo(esc),g=q[0],W=q[1],A=q[2],k=(A-16)/5.4,h=alt(fondo()),b=A-6,x0=Math.min(W*.42,170),y=b-h*k;
+ g.fillStyle='#7FB2E5';g.strokeStyle='#0B3C8C';g.lineWidth=2.5;g.beginPath();g.moveTo(6,b);g.lineTo(6,y+6);g.bezierCurveTo(x0*.35,y-4,x0*.7,y-2,x0,y+4);g.lineTo(x0,b);g.closePath();g.fill();g.stroke();
+ var px=x0+46,p=1.7*k;g.strokeStyle=g.fillStyle='#03132C';g.lineCap='round';g.lineWidth=p*.17;g.beginPath();g.moveTo(px,b-p*.45);g.lineTo(px,b-p*.7);g.stroke();g.lineWidth=p*.09;g.beginPath();g.moveTo(px,b-p*.45);g.lineTo(px-p*.09,b-2);g.moveTo(px,b-p*.45);g.lineTo(px+p*.09,b-2);g.stroke();g.beginPath();g.arc(px,b-p*.9,p*.1,0,7);g.fill();g.lineCap='butt';
+ g.font='600 15px Inter,system-ui,sans-serif';g.textBaseline='middle';g.fillText('persona',px+20,b-p*.62);g.fillText('de 1.7 m',px+20,b-p*.62+18);g.lineWidth=2;g.beginPath();g.moveTo(0,b);g.lineTo(W,b);g.stroke()}
+function texto(){var h=redondo(fondo()),v=rap(h),a=alt(h);$('oh').textContent=redondo(h).toLocaleString('es-MX')+' m';s.setAttribute('aria-valuetext',redondo(h)+' metros');$('v').textContent=(v>=100?Math.round(v/10)*10:Math.round(v))+' km/h';$('bv').style.width=Math.max(3,100*v/rap(H1))+'%';$('a').textContent=a.toFixed(1)+' m';
+ $('cv').textContent=v>600?'Como un avión de pasajeros.':v>250?'Más que un auto de carreras.':v>120?'Más que un auto en autopista.':v>60?'Como un auto en carretera.':'Todavía más rápido de lo que la mayoría puede correr.';
+ var f=h>1000?'<b>Mar profundo.</b> La ola va muy rápido y mide poco. Un barco casi no la siente.':h>150?'<b>El fondo sube.</b> La ola frena y las que vienen atrás se le acercan.':h>30?'<b>Cerca de la costa.</b> El agua se junta y la ola crece.':'<b>Casi en la playa.</b> Va más lento, pero ya es más alta que una persona. Al sentir un sismo fuerte, aléjate de la costa y sube a un lugar alto: no esperes a verla.';if($('frase').innerHTML!==f)$('frase').innerHTML=f}
+function todo(){texto();altura();pinta()}
+function bot(){$('pa').disabled=!viaje;$('pa').textContent=pausa?'Seguir':'Pausar';$('pa').setAttribute('aria-pressed',pausa);$('ir').textContent=+s.value>0?'Lanzar otra vez':'Lanzar la ola'}
+function paso(t){var d=Math.min(.05,(t-ant)/1000);ant=t;if(viaje&&!pausa){fase=Math.min(1,fase+d/DUR);s.value=Math.round(1000*pt(fase));if(fase>=1){s.value=1000;viaje=0;bot()}texto();altura();pinta()}requestAnimationFrame(paso)}
+s.addEventListener('input',function(){viaje=0;pausa=false;bot();todo()});
+$('ir').addEventListener('click',function(){fase=0;s.value=0;pausa=false;viaje=1;bot();todo()});
+$('pa').addEventListener('click',function(){pausa=!pausa;bot()});
+addEventListener('resize',todo);bot();todo();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){viaje=1;bot()}requestAnimationFrame(paso);
+})();
+</script><script id="simj">(function(){if(parent===window)return;function m(){setTimeout(function(){parent.postMessage({sim:[].map.call(document.querySelectorAll('#est,#msg,#num,#pal,[aria-live]'),function(e){return e.innerText}).join(' ').replace(/\s+/g,' ')},'*')},60)}['input','change','click'].forEach(function(e){document.addEventListener(e,m)});addEventListener('load',m);m()})();</script></body></html>

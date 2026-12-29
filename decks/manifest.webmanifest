@@ -1,0 +1,30 @@
+{
+ "id": "./",
+ "name": "Fenómenos Geológicos, decks",
+ "short_name": "Decks LPC503",
+ "description": "Láminas de las siete sesiones de LPC503, con videos y modelos 3D, para dar clase sin internet.",
+ "lang": "es-MX",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#03132c",
+ "theme_color": "#03132c",
+ "icons": [
+  {
+   "src": "icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icono-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

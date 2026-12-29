@@ -1,0 +1,65 @@
+{
+ "id": "/lpc503-enaproc/",
+ "name": "Fenómenos Geológicos, curso",
+ "short_name": "Curso LPC503",
+ "description": "Lectura, modelos 3D, workbook, juegos y tests de LPC503, también sin internet.",
+ "lang": "es-MX",
+ "start_url": "/lpc503-enaproc/",
+ "scope": "/lpc503-enaproc/",
+ "display": "standalone",
+ "background_color": "#03132c",
+ "theme_color": "#03132c",
+ "icons": [
+  {
+   "src": "/lpc503-enaproc/icono-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/lpc503-enaproc/icono-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/lpc503-enaproc/icono-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Lectura",
+   "url": "/lpc503-enaproc/lectura/",
+   "icons": [
+    {
+     "src": "/lpc503-enaproc/icono-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Modelos 3D",
+   "url": "/lpc503-enaproc/modelos3d/",
+   "icons": [
+    {
+     "src": "/lpc503-enaproc/icono-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Juegos de repaso",
+   "url": "/lpc503-enaproc/juegos/",
+   "icons": [
+    {
+     "src": "/lpc503-enaproc/icono-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}
